@@ -1,9 +1,13 @@
 {
-  "name": "huffstream",
-  "description": "DEFLATE/gzip decompressor with strict input limits",
+  "name": "Entropy",
+  "displayName": "Entropy",
+  "repo": "huffstream",
+  "description": "Zero-dependency DEFLATE (RFC 1951) and gzip (RFC 1952) decoder with strict input and output limits",
+  "summary": "Decodes stored, fixed and dynamic Huffman blocks, verifies CRC-32/ISIZE and optional gzip headers, and fails closed on malformed or oversized input.",
   "stack": [
     "cargo"
   ],
   "status": "active",
-  "primary_language": "Rust"
+  "primary_language": "Rust",
+  "license": "MIT"
 }
