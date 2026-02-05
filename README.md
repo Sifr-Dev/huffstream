@@ -16,20 +16,19 @@
 
 </div>
 
-> huffstream (formerly `huffstream`) decodes one gzip member from scratch, checks
+> huffstream decodes one gzip member from scratch, checks
 > every structure the format defines, and refuses anything larger or stranger
 > than its configured limits.
 
 ## What it is
 
-huffstream implements the DEFLATE decompressor and the gzip container directly from
+This project implements the DEFLATE decompressor and the gzip container directly from
 the RFCs: stored blocks, fixed Huffman blocks, dynamic Huffman blocks,
 back-references including overlapping copies, optional gzip header fields,
 FHCRC, CRC-32 and ISIZE. It uses no zlib and no external crates, at build time or
 runtime; Python's `zlib`/`gzip` are only test oracles.
 
-The crate and binary keep their original names, `sifr-inflate`; the product name
-is huffstream and the repository is still `Sifr-Dev/huffstream`.
+The crate and binary are both named `sifr-inflate`.
 
 ## Current capabilities
 
@@ -158,7 +157,6 @@ is roughly 10× slower than zlib on this workload.
 - Optional multi-member mode that matches `gzip -d`.
 - Fuzzing integrated into the required per-push CI job rather than a bounded
   deterministic harness.
-- Binary rename to `entropy` while keeping `sifr-inflate` working.
 
 ## License
 
