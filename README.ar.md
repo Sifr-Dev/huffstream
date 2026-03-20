@@ -50,9 +50,9 @@ cargo install --path .
 
 ```sh
 gzip -9 -c notes.txt > notes.txt.gz
-./target/release/sifr-inflate notes.txt.gz            # إلى stdout
-./target/release/sifr-inflate notes.txt.gz out.txt    # إلى ملف
-cat notes.txt.gz | ./target/release/sifr-inflate -    # من stdin
+./target/release/sifr-inflate notes.txt.gz            # stdout
+./target/release/sifr-inflate notes.txt.gz out.txt    # to a file
+cat notes.txt.gz | ./target/release/sifr-inflate -
 ```
 
 ## الاستخدام
@@ -90,15 +90,16 @@ sifr-inflate [--max-output BYTES] [--max-input BYTES] FILE.gz|- [OUTPUT|-]
 ```rust
 use sifr_inflate::{decompress_gzip, decompress_gzip_reader, inflate_raw};
 
-// من شريحة بايتات (بحد أقصى للخرج)
 let bytes = decompress_gzip(&gz_bytes, 64 * 1024 * 1024)?;
 
-// من أي قارئ، بحدّين منفصلين للمدخل المضغوط والخرج المفكوك
 let bytes = decompress_gzip_reader(reader, out_limit, input_limit)?;
 
-// تدفق DEFLATE خام بلا حاوية gzip
 let (out, consumed) = inflate_raw(&raw_deflate, limit)?;
 ```
+
+الأولى تفكّ ضغط شريحة بايتات بحد أقصى للخرج، والثانية تقرأ من أي قارئ بحدّين
+منفصلين للمدخل المضغوط والخرج المفكوك، والثالثة تفكّ تدفق DEFLATE خامًا بلا
+حاوية gzip.
 
 الثابتان `DEFAULT_INPUT_LIMIT` و`DEFAULT_OUTPUT_LIMIT` يساويان `64 MiB` لكل منهما،
 وواجهة المكتبة تُعيد `Result<_, String>` برسائل خطأ محددة.
