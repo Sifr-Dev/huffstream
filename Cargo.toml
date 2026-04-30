@@ -2,8 +2,14 @@
 name = "sifr-inflate"
 version = "0.1.0"
 edition = "2021"
-description = "Zero-dependency DEFLATE/gzip decompressor (RFC 1951/1952) — stored, fixed and dynamic Huffman blocks, CRC-32 checked"
+authors = ["Mohamed Salahy"]
+description = "Zero-dependency DEFLATE and gzip decompressor with stored, fixed and dynamic Huffman blocks and CRC-32 verification"
 license = "MIT"
+readme = "README.md"
+repository = "https://github.com/Sifr-Dev/huffstream"
+homepage = "https://github.com/Sifr-Dev/huffstream"
+keywords = ["deflate", "gzip", "compression", "inflate", "cli"]
+categories = ["compression", "command-line-utilities"]
 
 [[test]]
 name = "fuzz"
