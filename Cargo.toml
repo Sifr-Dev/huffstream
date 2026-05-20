@@ -7,9 +7,9 @@ description = "Zero-dependency DEFLATE and gzip decompressor with stored, fixed 
 license = "MIT"
 readme = "README.md"
 repository = "https://github.com/Sifr-Dev/huffstream"
-homepage = "https://github.com/Sifr-Dev/huffstream"
 keywords = ["deflate", "gzip", "compression", "inflate", "cli"]
 categories = ["compression", "command-line-utilities"]
+exclude = ["/.github", "/project.json"]
 
 [[test]]
 name = "fuzz"
