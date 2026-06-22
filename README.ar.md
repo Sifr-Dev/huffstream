@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="huffstream — مفكّك gzip وDEFLATE" width="100%">
+<img src="assets/banner.svg" alt="huffstream: مفكّك gzip وDEFLATE" width="100%">
 
 # huffstream
 
@@ -96,7 +96,7 @@ $ echo $?
 - لا ضاغط ولا فك ضغط تدريجي بذاكرة محدودة.
 - لا دعم لحاوية zlib (RFC 1950) ولا وضع متعدد الأعضاء يطابق `gzip -d`.
 - لا مجموع اختباري يتجاوز CRC-32 وISIZE في gzip.
-- أداة التلغيم تبقى مهمة حتمية محدودة، لا ملقّمًا موجّهًا بالتغطية في كل دفعة.
+- تبقى أداة التلغيم مهمة حتمية محدودة، لا ملقّحًا موجّهًا بالتغطية يعمل مع كل دفعة.
 
 ## الاختبار
 
