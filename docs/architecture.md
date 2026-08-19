@@ -1,74 +1,109 @@
-# Architecture and format scope
+# Architecture
 
-`sifr-inflate` is a Rust library and CLI. It has **no third-party Rust or C
-dependencies**; Python's standard-library `zlib`/`gzip` modules are test oracles,
-not runtime dependencies.
+`sifr-inflate` is one Rust crate with no third-party dependencies. The library
+decodes exactly one gzip member into a `Vec<u8>`; the CLI reads a file or
+standard input through the same bounded reader and writes the verified result to
+a file or standard output. Python's `zlib` and `gzip` modules and the system
+`gzip` binary are test oracles only. They are not linked into the binary.
 
-## Decoder
+## Decoding pipeline
 
-`src/lib.rs` exposes:
+`src/lib.rs` contains the whole decoder.
 
-- `decompress_gzip(&[u8], output_limit) -> Result<Vec<u8>, String>`
-- `decompress_gzip_reader(Read, output_limit, input_limit)`
-- `inflate_raw(&[u8], output_limit) -> Result<(Vec<u8>, usize), String>`
+`BitReader` owns the compressed slice and a bit position. DEFLATE packs bit
+fields least-significant bit first, so `bits(n)` reads bit 0 of a byte before bit
+1. Canonical Huffman codes are the exception: the decoder accumulates one bit at
+a time and compares the accumulated value most-significant code-bit first, which
+is the order RFC 1951 uses on the wire.
 
-The decoder supports RFC 1951 stored, fixed-Huffman, and dynamic-Huffman blocks,
-back-references including overlapping copies, RFC 1952 optional header fields,
-FHCRC, CRC-32, and ISIZE. Canonical Huffman codes are read most-significant
-code-bit first (DEFLATE's packing rule); length/distance extra fields are
-least-significant-bit first.
+`Huffman::from_lengths` builds a canonical code table in two passes. The first
+pass counts code lengths, rejects any length above 15, computes the Kraft
+inequality as `left = left * 2 - count`, and rejects an oversubscribed tree when
+`left` becomes negative. The second pass assigns canonical codes in symbol order
+and records the longest code. `Huffman::decode` reads bits until it finds a
+matching code or passes `max_length`, at which point the code cannot exist.
 
-Huffman trees reject oversubscribed and invalid incomplete trees, including an
-empty literal tree or a literal tree without end-of-block. Unused distance
-symbols 30/31 and literal/length symbols 286/287 are rejected when encountered.
+`inflate_raw` dispatches on `BTYPE`:
 
-Incomplete codes follow RFC 1951 section 3.2.7 as zlib implements it: the only
-tolerated incomplete literal/length or distance tree holds a single one-bit code,
-and a distance tree may be entirely empty when the block has no back-references.
-A single code longer than one bit, or a one-bit code beside an incomplete longer
-tree, is rejected; a code-length tree must always be complete. This closes a gap
-where such trees were accepted and a stream zlib rejects decoded successfully. A
-code-length tree with no codes is also rejected.
+| `BTYPE` | Block |
+|---|---|
+| 0 | Stored. Aligns to a byte, checks `LEN` against the one's complement `NLEN`, copies `LEN` bytes, and rejects a truncated header or body. |
+| 1 | Fixed Huffman. Literal/length lengths follow RFC 1951 section 3.2.6; the distance tree is 32 five-bit codes. |
+| 2 | Dynamic Huffman. Reads `HLIT`, `HDIST` and `HCLEN`, builds the code-length tree, decodes the literal/length and distance lengths including repeat symbols 16, 17 and 18, then decodes the block. |
+| 3 | Reserved and rejected. |
 
-The gzip parser uses the number of bytes consumed by the final DEFLATE block to
-locate its trailer. It rejects truncation, trailing garbage, reserved flags, bad
-header/trailer checksums, and **concatenated members**. Raw zlib containers are
-not supported. No claim is made to process a sequence of gzip members.
+The block loop continues until a block with `BFINAL` set. Length and distance
+extra bits are read least-significant bit first in widths from RFC 1951 section
+3.2.5. A back-reference may overlap the bytes it produces: the copy loop reads
+`out[start + offset]` and appends, so a distance shorter than the match length
+repeats the bytes correctly. A distance greater than the output produced so far
+is rejected. Symbols 286 and 287 in a literal/length tree and distance symbols
+30 and 31 are rejected when they are decoded.
 
-## Streaming and resource limits
+## Huffman tree policy
 
-The reader API handles arbitrarily fragmented `Read` implementations and the CLI
-supports fragmented stdin, but **it buffers the complete input and output**. It
-is not an incremental DEFLATE decompressor and does not release output before a
-member is fully verified.
+RFC 1951 section 3.2.7 allows an incomplete code only in a narrow case. The
+decoder follows the policy zlib implements, so input is neither accepted more
+loosely nor rejected more strictly than the reference implementation:
 
-The CLI default output limit is 64 MiB (`--max-output BYTES`) and its default
-compressed-input limit is also 64 MiB (`--max-input BYTES`). One code path reads
-both a named file and standard input, so a single input limit governs both; a
-file is no longer unbounded while stdin is capped. The reader never asks for more
-than one byte beyond the limit and stops there, so an oversized stream is refused
-without being buffered in full. Every stored copy, literal, and match is checked
-against the output limit before allocation, and allocation failure is returned as
-an error. Both defaults are 64 MiB, so a member must fit inside 64 MiB compressed
-and 64 MiB decompressed unless the caller raises both limits.
+- A code-length tree must be complete. A code-length tree with no codes is
+  rejected.
+- A literal/length or distance tree may contain exactly one code of one bit.
+  That is the only incomplete shape accepted. A single code longer than one bit,
+  or an incomplete tree with more than one code, is rejected.
+- A distance tree with no codes is accepted. It is legal when the block contains
+  no back-references; the first attempted distance decode still fails.
+- A dynamic literal/length tree must contain end-of-block symbol 256.
+- An oversubscribed tree is always rejected.
+
+## gzip container
+
+`decompress_gzip` validates the 10-byte base header, the compression method, and
+the reserved flag bits. It walks `FEXTRA`, `FNAME`, `FCOMMENT` and `FHCRC` in
+order, checking each length and terminator. FHCRC is the low 16 bits of the
+CRC-32 of the header bytes that precede it.
+
+The decoder passes the payload slice to `inflate_raw`, which returns the number
+of compressed bytes consumed by the final block. That count, not the input
+length, locates the 8-byte trailer. The trailer must end exactly at the end of
+the input, so trailing bytes and a second member are rejected. The stored CRC-32
+is compared with the CRC-32 of the output and the stored ISIZE with the output
+length modulo 2^32.
+
+## Bounded input and output
+
+`decompress_gzip_reader` fills a `Vec<u8>` from an arbitrary `Read`. It asks for
+at most `input_limit` bytes, then probes a single extra byte to distinguish a
+member that is exactly at the limit from an oversized stream. A short read does
+not end the member; only a zero-length read does. The reader rejects a `Read`
+implementation that reports more bytes than requested.
+
+`reserve_output` runs before every stored copy, literal append and match copy. It
+checks `out.len() + additional <= output_limit` with checked arithmetic, then
+calls `try_reserve`; an allocation failure becomes an error. The output Vec is
+never allowed to grow past the caller's limit.
+
+Both limits are documented in [limits.md](limits.md). The decoder buffers the
+complete compressed member and the complete output; it does not release output
+before CRC-32 and ISIZE pass.
+
+## Public API
+
+```rust
+pub fn inflate_raw(data: &[u8], limit: usize) -> Result<(Vec<u8>, usize), String>
+pub fn decompress_gzip(data: &[u8], limit: usize) -> Result<Vec<u8>, String>
+pub fn decompress_gzip_reader(
+    reader: impl Read,
+    limit: usize,
+    input_limit: usize,
+) -> Result<Vec<u8>, String>
+```
+
+`DEFAULT_OUTPUT_LIMIT` and `DEFAULT_INPUT_LIMIT` are both 64 MiB. The CLI applies
+them unless `--max-output` or `--max-input` overrides them.
 
 ## Verification
 
-`tests/differential.py` generates independent stored/fixed/dynamic fixtures with
-Python `zlib`, random round trips, optional header cases, truncations, corruption,
-concatenation/trailing data, output-limit cases, and fragmented OS-pipe writes.
-Random mutations are compared to Python gzip: accepted data must be byte-exact,
-while rejected data must exit cleanly without partial stdout. The test is not a
-formal proof of RFC compliance.
-
-`tests/differential.py` also builds incomplete and complete Huffman tree shapes
-bit by bit, asks zlib for the verdict on each, and requires the CLI to agree.
-`tests/fixtures` keeps the two regression members that the pre-fix decoder
-accepted, the legal one-bit-distance counterpart, and a member whose exact size
-exercises the compressed-input boundary for files and stdin alike.
-
-`tests/fuzz.rs` is a deterministic, dependency-free arbitrary-input/mutation
-harness. It is **not coverage-guided fuzzing**. GitHub Actions runs unit tests,
-differential tests, mutation fuzzing, formatting/lints, and nightly
-AddressSanitizer plus MemorySanitizer with rebuilt standard library, and a Miri
-job for Rust-level undefined behavior.
+The conformance corpus, differential comparisons, truncation sweeps and CI jobs
+are described in [verification.md](verification.md). Timing and memory are in
+[benchmarks.md](benchmarks.md).

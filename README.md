@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="huffstream — gzip and DEFLATE decoder" width="100%">
+<img src="assets/banner.svg" alt="huffstream: gzip and DEFLATE decoder" width="100%">
 
 # huffstream
 
@@ -12,27 +12,94 @@
 █   █  ███  █     █     ████    █   █   █ █████ █   █ █   █
 ```
 
-**Zero-dependency DEFLATE (RFC 1951) and gzip (RFC 1952) decoder in Rust.**
+**A DEFLATE (RFC 1951) and gzip (RFC 1952) decoder in Rust with no dependencies and explicit limits.**
 
 <p>
   <img alt="Rust 2021" src="https://img.shields.io/badge/RUST-2021-dea584?style=for-the-badge&logo=rust&logoColor=white&labelColor=05070a">
-  <img alt="Build: Cargo" src="https://img.shields.io/badge/BUILD-CARGO-c8cdd7?style=for-the-badge&labelColor=05070a">
-  <img alt="Tests: 14 cargo + 100k fuzz inputs" src="https://img.shields.io/badge/TESTS-14_CARGO_%2B_100K_FUZZ-39c5cf?style=for-the-badge&labelColor=05070a">
+  <img alt="Dependencies: none" src="https://img.shields.io/badge/DEPENDENCIES-NONE-39c5cf?style=for-the-badge&labelColor=05070a">
+  <img alt="Tests: 14 Cargo tests plus 600 differential members" src="https://img.shields.io/badge/TESTS-14_CARGO_%2B_600_DIFFERENTIAL-39c5cf?style=for-the-badge&labelColor=05070a">
   <img alt="License MIT" src="https://img.shields.io/badge/LICENSE-MIT-2ea043?style=for-the-badge&labelColor=05070a">
   <img alt="CI" src="https://github.com/Sifr-Dev/huffstream/actions/workflows/verification.yml/badge.svg">
 </p>
 
 </div>
 
-Decompress a `.gz` file with a decoder written from the RFCs, with no zlib and no
-dependencies. It checks every structure the format defines and refuses input or
-output beyond limits you can set.
+huffstream decodes a gzip member with a decoder written directly from the RFCs.
+It links no zlib, pulls no crates, and refuses input or output beyond limits you
+set. Use it when you need a small decoder you can audit in one sitting, or strict
+decoding that fails closed on malformed, truncated, oversized, or multi-member
+input. It is a reference library, not a replacement for zlib where throughput is
+the deciding factor.
+
+The crate and the command are named `sifr-inflate`; the repository is huffstream.
+It is not published to crates.io.
 
 <p align="center"><a href="README.ar.md">العربية</a> · <strong>English</strong></p>
 
-Use it when you want strict, auditable gzip decoding. It is about ten times
-slower than zlib on a 65 MiB file (0.64 s against 0.07 s), so do not use it where
-speed matters.
+## What it decodes
+
+- One complete gzip member (RFC 1952), with stored, fixed-Huffman, and
+  dynamic-Huffman DEFLATE blocks (RFC 1951).
+- Multiple blocks per member, including a final block selected by `BFINAL`.
+- Back-references that overlap their own output.
+- Optional gzip header fields `FEXTRA`, `FNAME`, `FCOMMENT`, and `FHCRC`.
+- CRC-32 and ISIZE from the gzip trailer.
+
+It rejects reserved gzip flags, oversubscribed Huffman trees, incomplete trees
+other than the single one-bit code RFC 1951 allows (plus an empty distance tree
+in a block with no matches), symbols 286, 287, 30 and 31, truncated headers,
+payloads and trailers, bad FHCRC, bad CRC-32, bad ISIZE, trailing bytes, and a
+second gzip member. The exact tree policy is in
+[docs/architecture.md](docs/architecture.md).
+
+## What it deliberately does not do
+
+- No encoder. This is a decoder only.
+- No zlib (RFC 1950) wrapper, no zip archives, and no raw DEFLATE container
+  detection. The gzip header is required.
+- No multi-member mode. Exactly one member is accepted, which differs from
+  `gzip -d` on concatenated files.
+- No incremental decoding with a bounded window. The complete input and the
+  complete output are held in memory before anything is written.
+- No checksum beyond gzip's CRC-32 and ISIZE. There is no authentication.
+- No coverage-guided fuzzing on every push. The mutation harness is
+  deterministic and bounded.
+- No sandbox, no CPU-time limit, and no constant-time claim.
+
+## Limits
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--max-input <bytes>` | 64 MiB | Largest compressed member read from a file or stdin |
+| `--max-output <bytes>` | 64 MiB | Largest decompressed output produced |
+
+The same reader handles a named file and standard input, so both paths enforce
+one compressed-input limit. The reader stops at the limit and probes one extra
+byte to tell an exact fit from an oversized stream; it does not buffer the rest.
+Every stored copy, literal, and match is checked against the output limit before
+allocation. A failure produces no partial output because the CLI writes only
+after CRC-32 and ISIZE pass.
+
+A member larger than 64 MiB compressed or decompressed needs both limits raised.
+Memory use is roughly the compressed size plus the decompressed size: about 79 MB
+for the 65 MiB corpus below. See [docs/limits.md](docs/limits.md).
+
+## Performance
+
+Measured on 65 MiB of C headers collected from `/usr/include`, compressed with
+`gzip -9` to 10,635,641 bytes, output discarded, best of five warm runs on an AMD
+Ryzen 7 7435HS:
+
+| Decoder | Time | Peak RSS | Throughput |
+|---|---|---|---|
+| `sifr-inflate` (release) | 1.71 s | 79 MB | 38.0 MiB/s |
+| `gzip -dc` (zlib 1.15) | 0.09 s | 2.5 MB | 722 MiB/s |
+
+The decoder is about 19 times slower than zlib on this corpus. It searches a
+canonical code table linearly for each symbol and validates every write. That is
+the trade for a decoder small enough to read end to end. The output is
+byte-identical to the source. The corpus and method are in
+[docs/benchmarks.md](docs/benchmarks.md).
 
 ## Install
 
@@ -42,12 +109,10 @@ cd huffstream
 cargo build --release --locked
 ```
 
-The binary is `./target/release/sifr-inflate`, and `cargo install --path .` puts
-it on `PATH`. The crate and the command are both named `sifr-inflate`; the
-repository is called huffstream. Python 3 is only needed for the differential
-oracle.
+The binary is `./target/release/sifr-inflate`. `cargo install --path .` puts it
+on `PATH`. Python 3 is needed only for the differential and conformance oracles.
 
-## Run it
+## Quick start
 
 ```console
 $ printf 'huffstream reads gzip with no zlib.\n' > sample.txt
@@ -61,99 +126,67 @@ identical
 
 $ cat sample.txt.gz | ./target/release/sifr-inflate -
 huffstream reads gzip with no zlib.
-```
 
-The last argument is the output file, and `-` means stdout. The CLI buffers the
-whole input and the whole output before writing, so it is not an incremental
-decoder.
-
-## Options
-
-| Option | Meaning |
-|---|---|
-| `--max-input <bytes>` | Largest compressed input accepted. Default 64 MiB. |
-| `--max-output <bytes>` | Largest decompressed output accepted. Default 64 MiB. |
-
-Limits apply the same way to a named file and to stdin, and reading stops one
-byte past the limit instead of buffering the rest.
-
-## Exit codes
-
-- `0` success.
-- `1` the data is malformed, truncated, fails a checksum, or crosses a limit.
-- `2` usage or I/O error.
-- A closed output pipe is a normal early exit.
-
-```console
 $ ./target/release/sifr-inflate --max-output 10 sample.txt.gz -
 sifr-inflate: output exceeds limit of 10 bytes
 $ echo $?
 1
 ```
 
-## What it accepts
+The last positional argument is the output file. `-` means standard output.
+With no output argument the decoded bytes go to standard output. The exit codes
+are `0` for success, `1` for malformed, truncated, checksum-failing, or
+limit-exceeding data, and `2` for usage or I/O errors. A closed output pipe is a
+normal early exit.
 
-Exactly one gzip member, with stored, fixed-Huffman and dynamic-Huffman blocks,
-optional header fields, FHCRC, CRC-32 and ISIZE all verified. Oversubscribed
-trees, invalid incomplete trees and the unused symbols 30, 31, 286 and 287 are
-rejected. Concatenated members and trailing bytes are rejected, which differs
-from `gzip -d`.
+## Library
 
-## Limits
+```rust
+use sifr_inflate::{decompress_gzip, decompress_gzip_reader, inflate_raw};
 
-- Decompression only. There is no compressor.
-- Not incremental: input and output are held in memory before writing (about
-  80 MB for a 65 MiB member).
-- No raw zlib streams, zip archives or multi-member files.
-- Size limits are the only protection against inputs that burn CPU. There is no
-  sandboxing and no constant-time claim. See [SECURITY.md](SECURITY.md).
+let plain = decompress_gzip(&member, 64 * 1024 * 1024)?;
+let plain = decompress_gzip_reader(reader, 64 * 1024 * 1024, 64 * 1024 * 1024)?;
+let (plain, compressed_bytes_used) = inflate_raw(&raw_deflate, 64 * 1024 * 1024)?;
+```
 
-## What it does not do
+All three return `Result<_, String>`. The string describes the format violation;
+it never contains compressed payload bytes.
 
-- No compressor and no streaming decode with bounded buffers.
-- No zlib (RFC 1950) container and no multi-member mode that matches `gzip -d`.
-- No checksum beyond gzip's CRC-32 and ISIZE.
-- The fuzz harness stays a bounded deterministic job rather than a coverage-led
-  fuzzer on every push.
-
-## Testing
+## Verification
 
 ```sh
 cargo test --all-targets --locked
-cargo build --locked
+cargo test --test fuzz --locked -- 100000
 python3 tests/differential.py target/debug/sifr-inflate
+python3 tests/conformance.py target/debug/sifr-inflate --count 300
 cargo clippy --all-targets --locked -- -D warnings
 cargo fmt -- --check
-cargo test --test fuzz --locked -- 100000
 ```
 
-```console
-$ cargo test --all-targets --locked
-running 11 tests
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-running 3 tests
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+The current results:
 
-$ python3 tests/differential.py target/debug/sifr-inflate
-PASS 95 zlib/gzip stored/fixed/dynamic fixtures (seed 335634)
-PASS 15 crafted incomplete/complete Huffman blocks agree with zlib
-PASS committed incomplete-Huffman fixtures are rejected by CLI and Python gzip
-PASS identical compressed-input limits for file and stdin around the boundary
-PASS fragmented stdin at 1/2/3/7/31/4096-byte boundaries
-PASS 36 malformed/truncated cases; 1000 mutations safe and oracle-consistent
-PASS output limit and single-member/no-trailing-data behavior
-```
+- 14 Cargo tests passed: 11 library tests and 3 CLI tests.
+- 100,000 deterministic mutation inputs completed without a panic.
+- 95 generated zlib fixtures and 15 crafted Huffman trees agreed with zlib.
+- 36 malformed or truncated members and 1,000 seeded mutations agreed with the
+  oracle.
+- 23 named conformance cases passed, including all block types, multiple blocks,
+  optional headers, bad CRC-32, bad ISIZE, truncation, trailing bytes, and the
+  output limit.
+- 683 strict truncation prefixes were rejected by both the decoder and zlib.
+- 600 generated members matched byte for byte: 300 from Python zlib and 300 from
+  system `gzip`.
 
-14 Cargo tests, 95 zlib fixtures, 36 malformed cases, 1,000 seeded mutations and
-a 100,000-input deterministic harness. CI also builds under AddressSanitizer and
-MemorySanitizer and runs Miri for undefined behaviour. The decoder and the RFC
-1951 incomplete-code policy are in [docs/architecture.md](docs/architecture.md),
-the timings are in [docs/benchmarks.md](docs/benchmarks.md), and
-[CHANGELOG.md](CHANGELOG.md) records contract changes.
+The architecture is in [docs/architecture.md](docs/architecture.md), the
+conformance evidence in [docs/verification.md](docs/verification.md), the limits
+in [docs/limits.md](docs/limits.md), the timings in
+[docs/benchmarks.md](docs/benchmarks.md), and contract changes in
+[CHANGELOG.md](CHANGELOG.md). CI also builds with AddressSanitizer and
+MemorySanitizer and runs Miri.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT. Copyright (c) 2026 Mohamed Salahy. See [LICENSE](LICENSE).
 
 ---
 
