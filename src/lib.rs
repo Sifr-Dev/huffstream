@@ -480,9 +480,9 @@ mod tests {
     #[test]
     fn rejects_incomplete_codes_except_a_single_one_bit_code() {
         use Alphabet::{CodeLength, Distance, LiteralLength};
-        // zlib enforces these with "invalid literal/lengths set", "invalid
-        // distances set" and "invalid code lengths set". Accepting any of them
-        // let non-conforming streams decode instead of failing.
+        // zlib reports these as "invalid literal/lengths set", "invalid
+        // distances set" and "invalid code lengths set"; this decoder rejects
+        // them with the same policy.
         for alphabet in [LiteralLength, Distance] {
             assert!(Huffman::from_lengths(&[2], alphabet).is_err());
             assert!(Huffman::from_lengths(&[15], alphabet).is_err());
@@ -513,7 +513,7 @@ mod tests {
         // every distance code length zero. RFC 1951 permits this because the
         // block contains no back-references. Both `zlib.decompress(raw, -15)`
         // and Python's `gzip.decompress(member)` return b"abc" for these bytes,
-        // so rejecting the stream was a decoding bug, not hardening.
+        // and this decoder does too.
         let raw: [u8; 42] = [
             0x05, 0x80, 0x01, 0x04, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1c, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -535,8 +535,8 @@ mod tests {
         // Fixed stream in tests/fixtures: a dynamic block whose literal/length
         // tree holds one two-bit code (end-of-block). RFC 1951 3.2.7 permits an
         // incomplete code only as a single one-bit distance code, and zlib
-        // rejects this input with "invalid literal/lengths set". The old
-        // decoder accepted it because it allowed any single-code tree.
+        // rejects this input with "invalid literal/lengths set". This decoder
+        // applies the same policy.
         let member = include_bytes!("../tests/fixtures/incomplete_litlen.gz");
         let raw = include_bytes!("../tests/fixtures/incomplete_litlen.raw");
         let error = decompress_gzip(member, 1024).unwrap_err();

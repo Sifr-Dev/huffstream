@@ -1,6 +1,5 @@
-//! CLI-level regression tests: the compressed-input limit must be identical for
-//! a named file and for standard input, and the growth of the CLI's own surface
-//! (argument handling, exit statuses) stays observable.
+//! CLI contract tests: the compressed-input limit is identical for a named file
+//! and for standard input, and argument handling and exit statuses stay covered.
 use std::io::Write;
 use std::process::{Command, Stdio};
 

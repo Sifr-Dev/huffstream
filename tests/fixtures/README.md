@@ -2,14 +2,14 @@
 
 ## Mutation seeds
 
-`stored.gz` is an RFC 1952 stored-block member containing `hello`. `fixed.gz`
-and `dynamic.gz` were generated independently with Python `zlib.compressobj`
-using raw DEFLATE (`wbits=-15`), level 6, and respectively `Z_FIXED` and
-`Z_DEFAULT_STRATEGY`. Their first raw block has BTYPE 1 and 2; Python gzip
-trailer CRC-32 and ISIZE are appended by the generator. These inputs seed
-mutation fuzzing and their unmodified round trips are asserted in `fuzz.rs`.
+`fixed.gz` and `dynamic.gz` were generated independently with Python
+`zlib.compressobj` using raw DEFLATE (`wbits=-15`), level 6, and respectively
+`Z_FIXED` and `Z_DEFAULT_STRATEGY`. Their first raw block has BTYPE 1 and 2;
+Python gzip trailer CRC-32 and ISIZE are appended by the generator. These inputs
+seed mutation fuzzing and their unmodified round trips are asserted in `fuzz.rs`.
+A stored-block member is built inline in the same harness.
 
-## Incomplete-Huffman regressions
+## Incomplete-Huffman cases
 
 Each `.raw` file is a bare DEFLATE stream; the matching `.gz` file is the same
 stream inside one gzip member. They were built bit by bit rather than produced by
@@ -18,8 +18,8 @@ expectation below was confirmed against Python's `zlib`/`gzip`.
 
 - `incomplete_litlen.gz` / `.raw`: dynamic block whose literal/length tree holds
   one two-bit code (end-of-block). RFC 1951 section 3.2.7 only permits an
-  incomplete code as a single one-bit distance code, and zlib rejects this with
-  `invalid literal/lengths set`. The decoder accepted it before the fix.
+  incomplete code as a single one-bit distance code. zlib rejects this with
+  `invalid literal/lengths set`, and so does this decoder.
 - `incomplete_distance.gz` / `.raw`: dynamic block with a complete literal tree
   and a distance tree holding one two-bit code, used by a real match. zlib
   rejects it with `invalid distances set`.
