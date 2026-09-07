@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="huffstream: gzip and DEFLATE decoder" width="100%">
+<p align="center"><img src="assets/brand/product.svg" alt="huffstream" width="64" height="64"></p>
 
 # huffstream
 
@@ -184,13 +184,8 @@ in [docs/limits.md](docs/limits.md), the timings in
 [CHANGELOG.md](CHANGELOG.md). CI also builds with AddressSanitizer and
 MemorySanitizer and runs Miri.
 
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/huffstream/">huffstream</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
+
 ## License
 
 MIT. Copyright (c) 2026 Mohamed Salahy. See [LICENSE](LICENSE).
-
----
-
-<p align="center">
-  <img src="assets/mark.svg" alt="Sifr mark" width="40" height="40"><br>
-  <a href="README.ar.md">العربية</a>
-</p>
