@@ -1,5 +1,7 @@
 # Benchmarks
 
+**English** | [العربية](ar/benchmarks.md)
+
 Measured on a real text corpus: every C header under `/usr/include`, sorted by
 path and concatenated until the input reached 65 MiB.
 

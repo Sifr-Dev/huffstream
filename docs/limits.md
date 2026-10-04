@@ -1,5 +1,7 @@
 # Limits
 
+**English** | [العربية](ar/limits.md)
+
 The decoder enforces one compressed-input limit and one decompressed-output
 limit. They are independent and both are explicit.
 
