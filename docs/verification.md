@@ -1,5 +1,7 @@
 # Verification
 
+**English** | [العربية](ar/verification.md)
+
 The evidence in this document comes from the commands shown, run on the machine
 described at the end. The decoder is compared with two independent oracles:
 Python's standard-library `zlib` and `gzip`, and the system `gzip` binary (zlib
