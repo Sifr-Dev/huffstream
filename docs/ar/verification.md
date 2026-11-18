@@ -12,10 +12,10 @@
 ## أوامر الاختبار
 
 ```sh
-TMPDIR=/home/sifr/.cache/huffstream-tmp cargo test --all-targets --locked
-TMPDIR=/home/sifr/.cache/huffstream-tmp python3 tests/differential.py target/debug/sifr-inflate
-TMPDIR=/home/sifr/.cache/huffstream-tmp python3 tests/conformance.py target/debug/sifr-inflate --count 300
-TMPDIR=/home/sifr/.cache/huffstream-tmp cargo test --test fuzz --locked -- 100000
+TMPDIR=~/.cache/huffstream-tmp cargo test --all-targets --locked
+TMPDIR=~/.cache/huffstream-tmp python3 tests/differential.py target/debug/sifr-inflate
+TMPDIR=~/.cache/huffstream-tmp python3 tests/conformance.py target/debug/sifr-inflate --count 300
+TMPDIR=~/.cache/huffstream-tmp cargo test --test fuzz --locked -- 100000
 cargo clippy --all-targets --locked -- -D warnings
 cargo fmt -- --check
 ```
@@ -114,6 +114,6 @@ cargo fmt -- --check
 - Linux 7.3.6-zen1-1-zen، x86_64.
 - `rustc 1.100.0 (0ef1bc386 2025-01-06)`.
 - `gzip 1.15`، Python 3.14.10.
-- استخدمت عمليات البناء `TMPDIR=/home/sifr/.cache/huffstream-tmp`.
+- استخدمت عمليات البناء `TMPDIR=~/.cache/huffstream-tmp`.
 
 </div>

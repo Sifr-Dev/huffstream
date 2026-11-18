@@ -40,13 +40,13 @@ zlib عبر نافذة ثابتة وتُبقي 2.5 MB فقط مقيمة. وقُ�
 `0462db66022b917abe829e8a58b1d4bc7a2d919f79420abfe99cd224c6096c41`.
 
 ```sh
-export TMPDIR=/home/sifr/.cache/huffstream-tmp
+export TMPDIR=~/.cache/huffstream-tmp
 mkdir -p "$TMPDIR/bench"
 python3 - <<'PY'
 import pathlib
 root = pathlib.Path("/usr/include")
 target = 65 * 1024 * 1024
-out = pathlib.Path("/home/sifr/.cache/huffstream-tmp/bench/corpus.txt")
+out = pathlib.Path("~/.cache/huffstream-tmp/bench/corpus.txt")
 written = 0
 files = 0
 with out.open("wb") as fh:
