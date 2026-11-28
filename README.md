@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="Entropy — gzip and DEFLATE decoder" width="100%">
+<img src="assets/banner.svg" alt="huffstream — gzip and DEFLATE decoder" width="100%">
 
-# Entropy
+# huffstream
 
 **Zero-dependency DEFLATE (RFC 1951) and gzip (RFC 1952) decoder in Rust.**
 
@@ -16,20 +16,20 @@
 
 </div>
 
-> Entropy (formerly `huffstream`) decodes one gzip member from scratch, checks
+> huffstream (formerly `huffstream`) decodes one gzip member from scratch, checks
 > every structure the format defines, and refuses anything larger or stranger
 > than its configured limits.
 
 ## What it is
 
-Entropy implements the DEFLATE decompressor and the gzip container directly from
+huffstream implements the DEFLATE decompressor and the gzip container directly from
 the RFCs: stored blocks, fixed Huffman blocks, dynamic Huffman blocks,
 back-references including overlapping copies, optional gzip header fields,
 FHCRC, CRC-32 and ISIZE. It uses no zlib and no external crates, at build time or
 runtime; Python's `zlib`/`gzip` are only test oracles.
 
 The crate and binary keep their original names, `sifr-inflate`; the product name
-is Entropy and the repository is still `Sifr-Dev/huffstream`.
+is huffstream and the repository is still `Sifr-Dev/huffstream`.
 
 ## Current capabilities
 
