@@ -20,6 +20,8 @@
 > every structure the format defines, and refuses anything larger or stranger
 > than its configured limits.
 
+<p align="center"><a href="README.ar.md">العربية</a> · <strong>English</strong></p>
+
 ## What it is
 
 This project implements the DEFLATE decompressor and the gzip container directly from
@@ -161,3 +163,10 @@ is roughly 10× slower than zlib on this workload.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+---
+
+<p align="center">
+  <img src="assets/negative-mark.svg" alt="Negative mark" width="40" height="40"><br>
+  Part of the <strong>Negative</strong> portfolio · <a href="README.ar.md">العربية</a>
+</p>
