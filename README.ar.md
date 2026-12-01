@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="huffstream — فاكّ ضغط gzip وDEFLATE" width="100%">
+<img src="assets/banner.svg" alt="huffstream — مفكّك gzip وDEFLATE" width="100%">
 
 # huffstream
 
-**فاكّ ضغط DEFLATE (RFC 1951) وgzip (RFC 1952) بلغة Rust، بلا أي اعتماديات خارجية.**
+**مفكّك DEFLATE (RFC 1951) وgzip (RFC 1952) بلغة Rust، بلا اعتماديات.**
 
 </div>
 
@@ -14,25 +14,14 @@
 
 <div dir="rtl" align="right">
 
-> يفكّ `huffstream` ضغط عضو gzip واحد من الصفر، ويتحقق من كل بنية يعرّفها
-> المعيار، ويرفض أي مدخل أكبر أو أغرب من حدوده المُعلنة.
+فكّ ضغط ملفات `.gz` بمفكّك مكتوب من المواصفات (RFC) مباشرة، بلا zlib وبلا
+اعتماديات. يتحقق من كل بنية يعرّفها التنسيق، ويرفض المدخلات والمخرجات التي تتجاوز
+حدودًا تضبطها أنت.
 
-## نظرة عامة
+استخدمه حين تريد فك ضغط gzip بصرامة وقابلية للمراجعة. وهو أبطأ من zlib بنحو عشر
+مرات في ملف بحجم 65 ميبيبايت (0.64 ثانية مقابل 0.07)، فلا تستخدمه حيث تهم السرعة.
 
-يُنفّذ هذا المشروع فاكّ ضغط DEFLATE وحاوية gzip مباشرة من وثائق المعيار: الكتل
-المخزّنة، وكتل Huffman الثابتة والديناميكية، والمراجع الخلفية بما فيها النسخ
-المتداخل، وحقول رأس gzip الاختيارية، و`FHCRC`، و`CRC-32`، و`ISIZE`. لا يستخدم
-zlib ولا أي حزمة خارجية، لا عند البناء ولا عند التشغيل؛ أدوات `zlib`/`gzip` في
-Python تُستخدم كمرجع اختبار فقط.
-
-اسم الحزمة والملف التنفيذي كلاهما `sifr-inflate`.
-
-## المتطلبات
-
-- Rust 2021 (تم التحقق على `rustc 1.100.0`).
-- Python 3 لاختبار المقارنة التفاضلية فقط، وليس للتشغيل.
-
-## البناء والتثبيت
+## التثبيت
 
 ```sh
 git clone https://github.com/Sifr-Dev/huffstream.git
@@ -40,145 +29,119 @@ cd huffstream
 cargo build --release --locked
 ```
 
-الناتج: `./target/release/sifr-inflate`. وللتثبيت في `PATH`:
-
-```sh
-cargo install --path .
-```
+الملف التنفيذي هو `./target/release/sifr-inflate`، و`cargo install --path .`
+يضعه في `PATH`. اسم الحزمة والأمر `sifr-inflate`، واسم المستودع huffstream. ولا
+تحتاج Python 3 إلا للمقارنة التفاضلية.
 
 ## البدء السريع
 
-```sh
-gzip -9 -c notes.txt > notes.txt.gz
-./target/release/sifr-inflate notes.txt.gz            # stdout
-./target/release/sifr-inflate notes.txt.gz out.txt    # to a file
-cat notes.txt.gz | ./target/release/sifr-inflate -
+```console
+$ gzip -9 -c sample.txt > sample.txt.gz
+$ ./target/release/sifr-inflate sample.txt.gz
+gzip member, one of them
+
+$ ./target/release/sifr-inflate sample.txt.gz out.bin
+$ cmp sample.txt out.bin && echo identical
+identical
+
+$ cat sample.txt.gz | ./target/release/sifr-inflate -
+gzip member, one of them
 ```
 
-## الاستخدام
+الوسيط الأخير هو ملف الإخراج، والرمز `-` يعني الإخراج القياسي. تُحفظ المدخلات
+والمخرجات كاملة في الذاكرة قبل الكتابة، فالأداة ليست مفكّكًا تدريجيًا.
 
-```text
-sifr-inflate [--max-output BYTES] [--max-input BYTES] FILE.gz|- [OUTPUT|-]
+## الخيارات
+
+| الخيار | المعنى |
+|---|---|
+| `--max-input <بايت>` | أكبر مدخل مضغوط مقبول. الافتراضي 64 ميبيبايت. |
+| `--max-output <بايت>` | أكبر ناتج مفكوك مقبول. الافتراضي 64 ميبيبايت. |
+
+تُطبَّق الحدود بالطريقة نفسها على الملف المسمّى وعلى الإدخال القياسي، وتتوقف
+القراءة بعد بايت واحد من الحد بدل حفظ الباقي.
+
+## رموز الخروج
+
+- `0` نجاح.
+- `1` البيانات تالفة أو مقطوعة أو فشل فحص المجموع الاختباري أو تجاوزت حدًا.
+- `2` خطأ في الاستخدام أو في الإدخال والإخراج.
+- إغلاق أنبوب الإخراج خروج مبكر عادي.
+
+```console
+$ ./target/release/sifr-inflate --max-output 1048576 big.csv.gz -
+sifr-inflate: output exceeds limit of 1048576 bytes
+$ echo $?
+1
 ```
 
-| الوسيط | المعنى |
-|---|---|
-| `FILE.gz` أو `-` | ملف gzip واحد، أو `-` لقراءة stdin |
-| `OUTPUT` أو `-` | ملف الخرج، أو `-`/الحذف لـ stdout |
-| `--max-input BYTES` | سقف المدخل المضغوط (الافتراضي `64 MiB`) |
-| `--max-output BYTES` | سقف الخرج المفكوك (الافتراضي `64 MiB`) |
-| `-h` / `--help` | طباعة الاستخدام والخروج بالرمز `0` |
+## ما الذي يقبله
 
-رموز الخروج:
+عضوًا واحدًا فقط من gzip، بكتل stored وHuffman الثابتة والديناميكية، مع التحقق من
+حقول الترويسة الاختيارية وFHCRC وCRC-32 وISIZE. ويُرفض كل شجرة زائدة أو ناقصة
+غير صالحة، وكذلك الرمزان 30 و31 والرمزان 286 و287 غير المستخدمين. ويُرفض الأعضاء
+المتسلسل والبايتات الزائدة في النهاية، وهذا يختلف عن `gzip -d`.
 
-| الرمز | الحالة |
-|---|---|
-| `0` | نجاح، أو أنبوب stdout مغلق (خروج مبكر طبيعي) |
-| `1` | مدخل تالف أو مقطوع، أو تجاوز أحد الحدّين |
-| `2` | خطأ استخدام أو خطأ إدخال/إخراج (ملف غير مقروء، مجلد، …) |
+## الحدود
 
-سياسة صارمة مقصودة:
+- فك ضغط فقط، بلا ضاغط.
+- ليس تدريجيًا: يُحتفظ بالمدخل والمخرج في الذاكرة قبل الكتابة (نحو 82 ميغابايت
+  لعضو بحجم 65 ميبيبايت).
+- لا يدعم تدفقات zlib الخام ولا أرشيفات zip ولا الملفات متعددة الأعضاء.
+- حدود الحجم هي الحماية الوحيدة من المدخلات التي تستهلك المعالج. لا عزل ولا
+  ادعاء بزمن ثابت. انظر [SECURITY.md](SECURITY.md).
 
-- عضو gzip واحد فقط؛ البايتات الزائدة والأعضاء المتسلسلة تُرفض.
-- تدفقات zlib الخام وأرشيفات zip والملفات `.gz` متعددة الأعضاء خارج النطاق.
-- الحدّ نفسه يُطبَّق على الملفات وعلى stdin، وتتوقف القراءة عند بايت واحد بعد
-  الحد بدل تخزين التدفق كله.
-- الأداة تُخزّن المدخل والخرج كاملين في الذاكرة قبل الكتابة؛ ليست فاكًّا تدفقيًا.
+## ما لا يفعله
 
-## الاستخدام كمكتبة
+- لا ضاغط ولا فك ضغط تدريجي بذاكرة محدودة.
+- لا دعم لحاوية zlib (RFC 1950) ولا وضع متعدد الأعضاء يطابق `gzip -d`.
+- لا مجموع اختباري يتجاوز CRC-32 وISIZE في gzip.
+- أداة التلغيم تبقى مهمة حتمية محدودة، لا ملقّمًا موجّهًا بالتغطية في كل دفعة.
 
-```rust
-use sifr_inflate::{decompress_gzip, decompress_gzip_reader, inflate_raw};
-
-let bytes = decompress_gzip(&gz_bytes, 64 * 1024 * 1024)?;
-
-let bytes = decompress_gzip_reader(reader, out_limit, input_limit)?;
-
-let (out, consumed) = inflate_raw(&raw_deflate, limit)?;
-```
-
-الأولى تفكّ ضغط شريحة بايتات بحد أقصى للخرج، والثانية تقرأ من أي قارئ بحدّين
-منفصلين للمدخل المضغوط والخرج المفكوك، والثالثة تفكّ تدفق DEFLATE خامًا بلا
-حاوية gzip.
-
-الثابتان `DEFAULT_INPUT_LIMIT` و`DEFAULT_OUTPUT_LIMIT` يساويان `64 MiB` لكل منهما،
-وواجهة المكتبة تُعيد `Result<_, String>` برسائل خطأ محددة.
-
-## البنية
-
-| المسار | المسؤولية |
-|---|---|
-| `src/lib.rs` | قارئ البتات، جداول Huffman، مفكّكات الكتل، رأس/ذيل gzip، الحدود |
-| `src/main.rs` | واجهة الأوامر: أعلام الحدود، قراءة الملف/stdin، كتابة الخرج، رموز الخروج |
-| `tests/cli.rs` | سلوك الفشل والحدود على مستوى العملية |
-| `tests/fuzz.rs` | مُولّد مدخلات حتمي (`harness = false`) |
-| `tests/differential.py` | مرجع zlib/gzip مستقل وفحوص تدفقات مصنوعة يدويًا |
-| `tests/fixtures/` | تدفقات gzip محفوظة لاختبارات Huffman غير المكتمل |
-| `docs/architecture.md` | تصميم المفكّك وسياسة RFC 1951 للشيفرة غير المكتملة |
-
-## الإعدادات والحدود
-
-لا يوجد ملف إعدادات ولا متغيرات بيئة؛ الضبط عبر الأعلام فقط.
-
-| الحد | الافتراضي | الملاحظة |
-|---|---|---|
-| المدخل المضغوط | `64 MiB` | يُطبَّق على الملفات وstdin معًا |
-| الخرج المفكوك | `64 MiB` | يُرفض التجاوز قبل إكمال الكتابة |
-| عدد أعضاء gzip | `1` | لا دعم للتسلسل |
-| التحقق من الاتساق | `CRC-32` + `ISIZE` + طول العضو | أي اختلاف يعني فشلًا |
-
-## التحقق
+## الاختبار
 
 ```sh
-cargo build --locked
 cargo test --all-targets --locked
+cargo build --locked
 python3 tests/differential.py target/debug/sifr-inflate
+cargo clippy --all-targets --locked -- -D warnings
+cargo fmt -- --check
 cargo test --test fuzz --locked -- 100000
 ```
 
-نتيجة التشغيل على هذا الجهاز (2026-11-29، Rust 1.100.0):
+```console
+$ cargo test --all-targets --locked
+running 11 tests
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
-```text
-11 اختبار مكتبة + 3 اختبارات واجهة أوامر: 14 ناجحًا، 0 فاشل
-PASS 95 zlib/gzip stored/fixed/dynamic fixtures
+$ python3 tests/differential.py target/debug/sifr-inflate
+PASS 95 zlib/gzip stored/fixed/dynamic fixtures (seed 335634)
 PASS 15 crafted incomplete/complete Huffman blocks agree with zlib
-PASS 36 malformed/truncated cases; 1000 mutations safe and oracle-consistent
+PASS committed incomplete-Huffman fixtures are rejected by CLI and Python gzip
+PASS identical compressed-input limits for file and stdin around the boundary
 PASS fragmented stdin at 1/2/3/7/31/4096-byte boundaries
+PASS 36 malformed/truncated cases; 1000 mutations safe and oracle-consistent
+PASS output limit and single-member/no-trailing-data behavior
 ```
 
-واجهة CI (`.github/workflows/verification.yml`) تشغّل الاختبارات و`clippy`
-و`rustfmt`، وبناءَي ASan وMSan على nightly، وMiri للسلوك غير المعرَّف.
-
-## استكشاف الأخطاء وإصلاحها
-
-| الرسالة | المعنى | المعالجة |
-|---|---|---|
-| `output exceeds limit of N bytes` | الخرج المفكوك أكبر من الحد | ارفع `--max-output` |
-| `compressed input exceeds limit of N bytes` | المدخل المضغوط أكبر من الحد | ارفع `--max-input` |
-| `not a gzip stream (bad magic/method)` | الملف ليس gzip | تحقق أن الملف مضغوط بـ `gzip` فعلًا |
-| `trailing data or concatenated gzip member` | بايتات زائدة أو عضو ثانٍ | استخرج عضوًا واحدًا، أو استخدم `gzip -d` للملفات متعددة الأعضاء |
-| `ISIZE mismatch` أو `gzip header CRC mismatch` | تلف في البيانات | أعد تنزيل الملف؛ لا محاولة إصلاح صامت |
-| `truncated gzip payload` | ملف مقطوع | تحقق من اكتمال النقل |
-| رمز خروج `2` مع `cannot read ...` | مسار خاطئ أو مجلد | مرِّر ملفًا عاديًا أو `-` |
-| لا مخرج عند `| head` | أنبوب مغلق | سلوك طبيعي، رمز الخروج `0` |
-
-## التوثيق الإنجليزي
-
-- [README.md](README.md) — النظرة العامة والقياسات والقيود.
-- [docs/architecture.md](docs/architecture.md) — تصميم المفكّك.
-- [SECURITY.md](SECURITY.md) — عقد الفشل والذاكرة.
-- [CHANGELOG.md](CHANGELOG.md) — تغييرات العقد بين الإصدارات.
-- [LICENSE](LICENSE) — رخصة MIT.
+14 اختبار Cargo، و95 حالة من zlib، و36 حالة تالفة، و1,000 طفرة ببذرة ثابتة،
+وأداة حتمية بـ 100,000 مدخل. ويبني CI كذلك تحت AddressSanitizer
+وMemorySanitizer ويشغّل Miri للسلوك غير المعرّف. المفكّك وسياسة الشيفرة الناقصة في
+RFC 1951 في [docs/architecture.md](docs/architecture.md)، والأزمنة في
+[docs/benchmarks.md](docs/benchmarks.md)، و[CHANGELOG.md](CHANGELOG.md) يسجّل
+تغييرات العقد.
 
 ## الترخيص
 
-MIT. راجع [LICENSE](LICENSE).
+MIT، انظر [LICENSE](LICENSE).
 
 ---
 
 <p align="center">
   <img src="assets/negative-mark.svg" alt="علامة Negative" width="40" height="40"><br>
-  جزء من محفظة <strong>Negative</strong> · <a href="README.md">English</a>
+  <a href="README.md">English</a>
 </p>
 
 </div>
