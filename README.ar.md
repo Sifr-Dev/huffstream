@@ -4,6 +4,14 @@
 
 # huffstream
 
+```text
+█   █ █   █ █████ █████  ████ █████ ████  █████  ███  █   █
+█   █ █   █ █     █     █       █   █   █ █     █   █ ██ ██
+█████ █   █ ████  ████   ███    █   ████  ████  █████ █ █ █
+█   █ █   █ █     █         █   █   █  █  █     █   █ █   █
+█   █  ███  █     █     ████    █   █   █ █████ █   █ █   █
+```
+
 **مفكّك DEFLATE (RFC 1951) وgzip (RFC 1952) بلغة Rust، بلا اعتماديات.**
 
 </div>
@@ -33,19 +41,20 @@ cargo build --release --locked
 يضعه في `PATH`. اسم الحزمة والأمر `sifr-inflate`، واسم المستودع huffstream. ولا
 تحتاج Python 3 إلا للمقارنة التفاضلية.
 
-## البدء السريع
+## شغّله
 
 ```console
+$ printf 'huffstream reads gzip with no zlib.\n' > sample.txt
 $ gzip -9 -c sample.txt > sample.txt.gz
 $ ./target/release/sifr-inflate sample.txt.gz
-gzip member, one of them
+huffstream reads gzip with no zlib.
 
 $ ./target/release/sifr-inflate sample.txt.gz out.bin
 $ cmp sample.txt out.bin && echo identical
 identical
 
 $ cat sample.txt.gz | ./target/release/sifr-inflate -
-gzip member, one of them
+huffstream reads gzip with no zlib.
 ```
 
 الوسيط الأخير هو ملف الإخراج، والرمز `-` يعني الإخراج القياسي. تُحفظ المدخلات
@@ -69,8 +78,8 @@ gzip member, one of them
 - إغلاق أنبوب الإخراج خروج مبكر عادي.
 
 ```console
-$ ./target/release/sifr-inflate --max-output 1048576 big.csv.gz -
-sifr-inflate: output exceeds limit of 1048576 bytes
+$ ./target/release/sifr-inflate --max-output 10 sample.txt.gz -
+sifr-inflate: output exceeds limit of 10 bytes
 $ echo $?
 1
 ```

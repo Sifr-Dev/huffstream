@@ -4,6 +4,14 @@
 
 # huffstream
 
+```text
+█   █ █   █ █████ █████  ████ █████ ████  █████  ███  █   █
+█   █ █   █ █     █     █       █   █   █ █     █   █ ██ ██
+█████ █   █ ████  ████   ███    █   ████  ████  █████ █ █ █
+█   █ █   █ █     █         █   █   █  █  █     █   █ █   █
+█   █  ███  █     █     ████    █   █   █ █████ █   █ █   █
+```
+
 **Zero-dependency DEFLATE (RFC 1951) and gzip (RFC 1952) decoder in Rust.**
 
 <p>
@@ -39,19 +47,20 @@ it on `PATH`. The crate and the command are both named `sifr-inflate`; the
 repository is called huffstream. Python 3 is only needed for the differential
 oracle.
 
-## Quick start
+## Run it
 
 ```console
+$ printf 'huffstream reads gzip with no zlib.\n' > sample.txt
 $ gzip -9 -c sample.txt > sample.txt.gz
 $ ./target/release/sifr-inflate sample.txt.gz
-gzip member, one of them
+huffstream reads gzip with no zlib.
 
 $ ./target/release/sifr-inflate sample.txt.gz out.bin
 $ cmp sample.txt out.bin && echo identical
 identical
 
 $ cat sample.txt.gz | ./target/release/sifr-inflate -
-gzip member, one of them
+huffstream reads gzip with no zlib.
 ```
 
 The last argument is the output file, and `-` means stdout. The CLI buffers the
@@ -76,8 +85,8 @@ byte past the limit instead of buffering the rest.
 - A closed output pipe is a normal early exit.
 
 ```console
-$ ./target/release/sifr-inflate --max-output 1048576 big.csv.gz -
-sifr-inflate: output exceeds limit of 1048576 bytes
+$ ./target/release/sifr-inflate --max-output 10 sample.txt.gz -
+sifr-inflate: output exceeds limit of 10 bytes
 $ echo $?
 1
 ```
