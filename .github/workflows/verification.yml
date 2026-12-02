@@ -16,6 +16,7 @@ jobs:
       - run: cargo test --all-targets --locked
       - run: cargo build --locked
       - run: python3 tests/differential.py target/debug/sifr-inflate
+      - run: python3 tests/conformance.py target/debug/sifr-inflate --count 120
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo fmt -- --check
       - run: cargo test --test fuzz --locked -- 100000
@@ -23,10 +24,8 @@ jobs:
         run: cargo metadata --locked --format-version 1 | python3 -c 'import json,sys; m=json.load(sys.stdin); assert all(p["source"] is None and not p["dependencies"] for p in m["packages"])'
 
   sanitizers:
-    # Rust has no `-Zsanitizer=undefined` (UBSan is a C/C++ runtime check);
-    # this job previously requested it and could therefore never pass. Memory
-    # safety is covered by AddressSanitizer and MemorySanitizer here, and
-    # undefined behavior in Rust semantics by the Miri job below.
+    # AddressSanitizer and MemorySanitizer cover memory safety; the Miri job
+    # below covers Rust-level undefined behavior. Rust has no UBSan mode.
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
