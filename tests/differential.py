@@ -109,7 +109,7 @@ def crafted_huffman_cases():
     """Hand-built dynamic blocks around RFC 1951 section 3.2.7.
 
     zlib does not emit these tree shapes, so they are constructed here and then
-    judged by zlib itself. Two of them are the regression cases: a literal tree
+    judged by zlib itself. Two of them are the rejected shapes: a literal tree
     with a single two-bit code and a distance tree with a single two-bit code.
     """
     literal_pair = code_lengths_with([(65, 1), (256, 1)])
@@ -185,8 +185,8 @@ def run(binary):
     fixtures.append(("literal-only-empty-distance-tree", b"abc",
                      gzip_with_raw(literal_only, b"abc")))
 
-    # Fixed streams from tests/fixtures carry the regression cases and the
-    # legal one-code counterpart; their committed bytes are also decoded here.
+    # Fixed streams from tests/fixtures carry the committed rejected and
+    # accepted shapes; their bytes are also decoded here.
     fixture_dir = Path(__file__).resolve().parent / "fixtures"
     incomplete = []
     for name, minimum in (("incomplete_litlen.gz", 1), ("incomplete_distance.gz", 1)):
