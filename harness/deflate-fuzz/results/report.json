@@ -1,0 +1,17 @@
+{
+  "seed": 20261204,
+  "third_party_cmd": "/downloads/rootfs/rr /downloads/rootfs/ubuntu libdeflate-gunzip -c",
+  "third_party_buckets": {
+    "agree_accept": 256,
+    "agree_reject": 3553,
+    "decoder_rejects": 136
+  },
+  "cases": 3945,
+  "buckets": {
+    "agree_accept": 256,
+    "agree_reject": 3689
+  },
+  "findings": [],
+  "strictness_differences": [],
+  "binary": "sifr-inflate"
+}
