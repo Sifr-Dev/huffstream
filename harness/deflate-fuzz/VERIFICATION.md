@@ -8,7 +8,7 @@
 from a copy of the local cited source (left untouched):
 
 ```
-tar -C /home/sifr/Workspaces/sifr/repos/huffstream \
+tar -C $HOME/repos/huffstream \
     --exclude=.git --exclude=target -cf - . \
   | tar -C /tmp/opencode/huffstream-build -xf -
 cd /tmp/opencode/huffstream-build && cargo build --release --offline
