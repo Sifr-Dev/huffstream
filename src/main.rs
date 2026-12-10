@@ -1,6 +1,6 @@
 //! `huffstream [--max-output BYTES] [--max-input BYTES] FILE.gz|- [OUTPUT|-]`
 
-use sifr_inflate::{decompress_gzip_reader, DEFAULT_INPUT_LIMIT, DEFAULT_OUTPUT_LIMIT};
+use huffstream::{decompress_gzip_reader, DEFAULT_INPUT_LIMIT, DEFAULT_OUTPUT_LIMIT};
 use std::fs::File;
 use std::io::{self, Read, Write};
 
