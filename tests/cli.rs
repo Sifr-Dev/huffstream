@@ -6,11 +6,11 @@ use std::process::{Command, Stdio};
 const INPUT_LIMIT_MEMBER: &[u8] = include_bytes!("fixtures/input_limit.gz");
 
 fn binary() -> &'static str {
-    env!("CARGO_BIN_EXE_sifr-inflate")
+    env!("CARGO_BIN_EXE_huffstream")
 }
 
 fn write_fixture(name: &str) -> std::path::PathBuf {
-    let path = std::env::temp_dir().join(format!("sifr-inflate-{}-{name}", std::process::id()));
+    let path = std::env::temp_dir().join(format!("huffstream-{}-{name}", std::process::id()));
     std::fs::write(&path, INPUT_LIMIT_MEMBER).unwrap();
     path
 }
@@ -73,7 +73,7 @@ fn compressed_input_limit_matches_for_file_and_stdin() {
 #[test]
 fn unreadable_input_exits_with_io_status() {
     let output = Command::new(binary())
-        .arg("/nonexistent/sifr-inflate/member.gz")
+        .arg("/nonexistent/huffstream/member.gz")
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(2));

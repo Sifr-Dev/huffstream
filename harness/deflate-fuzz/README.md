@@ -4,7 +4,7 @@ A differential harness for gzip and DEFLATE decoders. It builds a deterministic 
 
 The decoders:
 
-- `sifr-inflate`, a DEFLATE and gzip decoder in Rust with no dependencies (the huffstream crate).
+- `huffstream`, a DEFLATE and gzip decoder in Rust with no dependencies (the huffstream crate).
 - Python's `zlib` through the standard library.
 - `libdeflate-gunzip`, an independent C implementation from libdeflate.
 
@@ -52,15 +52,15 @@ decoder_accepts: 0
 decoder_differs: 0
 ```
 
-The 136 cases where `sifr-inflate` refuses and libdeflate accepts are all multi-member or trailing-byte inputs. `sifr-inflate` documents that it decodes exactly one member and rejects trailing bytes, while `libdeflate-gunzip` follows gzip and decodes concatenated members. That is a documented difference in scope, not a defect, and the harness reports it in its own bucket instead of hiding it inside an agreement count.
+The 136 cases where `huffstream` refuses and libdeflate accepts are all multi-member or trailing-byte inputs. `huffstream` documents that it decodes exactly one member and rejects trailing bytes, while `libdeflate-gunzip` follows gzip and decodes concatenated members. That is a documented difference in scope, not a defect, and the harness reports it in its own bucket instead of hiding it inside an agreement count.
 
-No case in this campaign had `sifr-inflate` accept input that either reference decoder refused, and no case produced different bytes where both accepted.
+No case in this campaign had `huffstream` accept input that either reference decoder refused, and no case produced different bytes where both accepted.
 
 ## Running it
 
 ```
 python3 -m fuzz.run \
-  --binary /path/to/sifr-inflate \
+  --binary /path/to/huffstream \
   --third-party-cmd "/downloads/rootfs/rr /downloads/rootfs/ubuntu libdeflate-gunzip -c" \
   --random 3000 \
   --report results/report.json

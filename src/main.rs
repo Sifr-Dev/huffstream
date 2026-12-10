@@ -1,4 +1,4 @@
-//! `sifr-inflate [--max-output BYTES] [--max-input BYTES] FILE.gz|- [OUTPUT|-]`
+//! `huffstream [--max-output BYTES] [--max-input BYTES] FILE.gz|- [OUTPUT|-]`
 
 use sifr_inflate::{decompress_gzip_reader, DEFAULT_INPUT_LIMIT, DEFAULT_OUTPUT_LIMIT};
 use std::fs::File;
@@ -31,7 +31,7 @@ fn main() {
                     exit_usage();
                 };
                 limit = value.parse().unwrap_or_else(|_| {
-                    eprintln!("sifr-inflate: --max-output needs a non-negative byte count");
+                    eprintln!("huffstream: --max-output needs a non-negative byte count");
                     std::process::exit(2);
                 });
             }
@@ -40,12 +40,12 @@ fn main() {
                     exit_usage();
                 };
                 input_limit = value.parse().unwrap_or_else(|_| {
-                    eprintln!("sifr-inflate: --max-input needs a non-negative byte count");
+                    eprintln!("huffstream: --max-input needs a non-negative byte count");
                     std::process::exit(2);
                 });
             }
             "-h" | "--help" => {
-                println!("usage: sifr-inflate [--max-output BYTES] [--max-input BYTES] FILE.gz|- [OUTPUT|-]\n\nDecode exactly one gzip member (default output limit: {DEFAULT_OUTPUT_LIMIT} bytes, default compressed-input limit: {DEFAULT_INPUT_LIMIT} bytes). The same input limit applies to files and standard input.");
+                println!("usage: huffstream [--max-output BYTES] [--max-input BYTES] FILE.gz|- [OUTPUT|-]\n\nDecode exactly one gzip member (default output limit: {DEFAULT_OUTPUT_LIMIT} bytes, default compressed-input limit: {DEFAULT_INPUT_LIMIT} bytes). The same input limit applies to files and standard input.");
                 return;
             }
             _ if argument.starts_with("--") => exit_usage(),
@@ -70,17 +70,17 @@ fn main() {
                 })
             }
             Ok(_) => {
-                eprintln!("sifr-inflate: cannot read {input}: is a directory");
+                eprintln!("huffstream: cannot read {input}: is a directory");
                 std::process::exit(2);
             }
             Err(error) => {
-                eprintln!("sifr-inflate: cannot read {input}: {error}");
+                eprintln!("huffstream: cannot read {input}: {error}");
                 std::process::exit(2);
             }
         }
     };
     let decoded = decompress_gzip_reader(reader, limit, input_limit).unwrap_or_else(|error| {
-        eprintln!("sifr-inflate: {error}");
+        eprintln!("huffstream: {error}");
         std::process::exit(1);
     });
     match output.as_deref() {
@@ -91,7 +91,7 @@ fn main() {
 
 fn fs_write(path: &str, bytes: &[u8]) {
     std::fs::write(path, bytes).unwrap_or_else(|error| {
-        eprintln!("sifr-inflate: cannot write {path}: {error}");
+        eprintln!("huffstream: cannot write {path}: {error}");
         std::process::exit(2);
     });
 }
@@ -106,7 +106,7 @@ fn write_stdout(bytes: &[u8]) {
             Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
             Err(error) if error.kind() == io::ErrorKind::BrokenPipe => return,
             Err(error) => {
-                eprintln!("sifr-inflate: cannot write stdout: {error}");
+                eprintln!("huffstream: cannot write stdout: {error}");
                 std::process::exit(2);
             }
         }
@@ -114,6 +114,6 @@ fn write_stdout(bytes: &[u8]) {
 }
 
 fn exit_usage() -> ! {
-    eprintln!("usage: sifr-inflate [--max-output BYTES] [--max-input BYTES] FILE.gz|- [OUTPUT|-]");
+    eprintln!("usage: huffstream [--max-output BYTES] [--max-input BYTES] FILE.gz|- [OUTPUT|-]");
     std::process::exit(2);
 }

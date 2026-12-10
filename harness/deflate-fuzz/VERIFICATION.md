@@ -4,7 +4,7 @@
 
 `deflate-fuzz-0.1.0.zip` contains **no Rust source**: 12 files, all Python
 (`fuzz/`, `tests/`, `results/`). The README names the decoder as the
-`sifr-inflate` crate from the `huffstream` repository, so the binary was built
+`huffstream` crate from the `huffstream` repository, so the binary was built
 from a copy of the local cited source (left untouched):
 
 ```
@@ -12,7 +12,7 @@ tar -C $HOME/repos/huffstream \
     --exclude=.git --exclude=target -cf - . \
   | tar -C /tmp/opencode/huffstream-build -xf -
 cd /tmp/opencode/huffstream-build && cargo build --release --offline
-# huffstream commit 017e37b, sifr-inflate 0.1.0
+# huffstream commit 017e37b, huffstream 0.1.0
 ```
 
 ## Suite
@@ -26,7 +26,7 @@ PYTHONPATH=.:tests python3 -m unittest discover -s tests
 
 ```
 python3 -m fuzz.run \
-  --binary /tmp/opencode/huffstream-build/target/release/sifr-inflate \
+  --binary /tmp/opencode/huffstream-build/target/release/huffstream \
   --third-party-cmd "libdeflate-gunzip -c" \
   --random 3000 \
   --report /tmp/opencode/deflate-report-new.json

@@ -2,7 +2,7 @@
 
 ## 0.1.0
 
-Initial release of `sifr-inflate` as a Rust library and CLI.
+Initial release of `huffstream` as a Rust library and CLI.
 
 ### Added
 
@@ -11,7 +11,7 @@ Initial release of `sifr-inflate` as a Rust library and CLI.
 - Optional gzip header fields `FEXTRA`, `FNAME`, `FCOMMENT` and `FHCRC`, with
   CRC-32 and ISIZE verification from the trailer.
 - Library API: `inflate_raw`, `decompress_gzip` and `decompress_gzip_reader`.
-- CLI `sifr-inflate FILE.gz|- [OUTPUT|-]` with `--max-input BYTES` and
+- CLI `huffstream FILE.gz|- [OUTPUT|-]` with `--max-input BYTES` and
   `--max-output BYTES`, both defaulting to 64 MiB.
 - One compressed-input limit shared by named files and standard input. The reader
   stops at the limit and probes one extra byte instead of buffering an oversized
