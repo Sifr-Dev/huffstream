@@ -1,5 +1,5 @@
 //! Dependency-free deterministic mutation fuzzing; not coverage-guided fuzzing.
-use sifr_inflate::{decompress_gzip, decompress_gzip_reader, inflate_raw};
+use huffstream::{decompress_gzip, decompress_gzip_reader, inflate_raw};
 
 const FIXED: &[u8] = include_bytes!("fixtures/fixed.gz");
 const DYNAMIC: &[u8] = include_bytes!("fixtures/dynamic.gz");
