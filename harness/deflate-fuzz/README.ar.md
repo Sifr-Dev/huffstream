@@ -4,7 +4,7 @@
 
 الفاكّات الثلاثة:
 
-- `sifr-inflate`، فاكّ DEFLATE وgzip بلغة Rust دون أي اعتماديات (حزمة huffstream).
+- `huffstream`، فاكّ DEFLATE وgzip بلغة Rust دون أي اعتماديات (حزمة huffstream).
 - مكتبة `zlib` في بايثون القياسية.
 - `libdeflate-gunzip`، تطبيق مستقل بلغة C من مشروع libdeflate.
 
@@ -52,15 +52,15 @@ decoder_accepts: 0
 decoder_differs: 0
 ```
 
-الحالات الـ136 التي يرفضها `sifr-inflate` ويقبلها libdeflate كلها أعضاء متعددة أو بايتات زائدة بعد الذيل. `sifr-inflate` يوثّق أنه يفكّ عضوًا واحدًا ويرفض البايتات الزائدة، بينما يتبع `libdeflate-gunzip` سلوك gzip ويفكّ الأعضاء الملتصقة. هذا اختلاف موثّق في النطاق لا عيب، والأداة تُبلغ عنه في تصنيف مستقل بدل إخفائه داخل عدد اتفاق.
+الحالات الـ136 التي يرفضها `huffstream` ويقبلها libdeflate كلها أعضاء متعددة أو بايتات زائدة بعد الذيل. `huffstream` يوثّق أنه يفكّ عضوًا واحدًا ويرفض البايتات الزائدة، بينما يتبع `libdeflate-gunzip` سلوك gzip ويفكّ الأعضاء الملتصقة. هذا اختلاف موثّق في النطاق لا عيب، والأداة تُبلغ عنه في تصنيف مستقل بدل إخفائه داخل عدد اتفاق.
 
-لم تأتِ في هذه الحملة أي حالة يقبل فيها `sifr-inflate` مدخلًا رفضه أحد المرجعين، ولا حالة اختلفت فيها البايتات الناتجة مع قبول الطرفين.
+لم تأتِ في هذه الحملة أي حالة يقبل فيها `huffstream` مدخلًا رفضه أحد المرجعين، ولا حالة اختلفت فيها البايتات الناتجة مع قبول الطرفين.
 
 ## التشغيل
 
 ```
 python3 -m fuzz.run \
-  --binary /path/to/sifr-inflate \
+  --binary /path/to/huffstream \
   --third-party-cmd "/downloads/rootfs/rr /downloads/rootfs/ubuntu libdeflate-gunzip -c" \
   --random 3000 \
   --report results/report.json

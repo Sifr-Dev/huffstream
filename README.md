@@ -31,7 +31,7 @@ decoding that fails closed on malformed, truncated, oversized, or multi-member
 input. It is a reference library, not a replacement for zlib where throughput is
 the deciding factor.
 
-The crate and the command are named `sifr-inflate`; the repository is huffstream.
+The crate and the command are named `huffstream`; the repository is huffstream.
 It is not published to crates.io.
 
 <p align="center"><a href="README.ar.md">العربية</a> · <strong>English</strong></p>
@@ -92,7 +92,7 @@ Ryzen 7 7435HS:
 
 | Decoder | Time | Peak RSS | Throughput |
 |---|---|---|---|
-| `sifr-inflate` (release) | 1.71 s | 79 MB | 38.0 MiB/s |
+| `huffstream` (release) | 1.71 s | 79 MB | 38.0 MiB/s |
 | `gzip -dc` (zlib 1.15) | 0.09 s | 2.5 MB | 722 MiB/s |
 
 The decoder is about 19 times slower than zlib on this corpus. It searches a
@@ -109,7 +109,7 @@ cd huffstream
 cargo build --release --locked
 ```
 
-The binary is `./target/release/sifr-inflate`. `cargo install --path .` puts it
+The binary is `./target/release/huffstream`. `cargo install --path .` puts it
 on `PATH`. Python 3 is needed only for the differential and conformance oracles.
 
 ## Quick start
@@ -117,18 +117,18 @@ on `PATH`. Python 3 is needed only for the differential and conformance oracles.
 ```console
 $ printf 'huffstream reads gzip with no zlib.\n' > sample.txt
 $ gzip -9 -c sample.txt > sample.txt.gz
-$ ./target/release/sifr-inflate sample.txt.gz
+$ ./target/release/huffstream sample.txt.gz
 huffstream reads gzip with no zlib.
 
-$ ./target/release/sifr-inflate sample.txt.gz out.bin
+$ ./target/release/huffstream sample.txt.gz out.bin
 $ cmp sample.txt out.bin && echo identical
 identical
 
-$ cat sample.txt.gz | ./target/release/sifr-inflate -
+$ cat sample.txt.gz | ./target/release/huffstream -
 huffstream reads gzip with no zlib.
 
-$ ./target/release/sifr-inflate --max-output 10 sample.txt.gz -
-sifr-inflate: output exceeds limit of 10 bytes
+$ ./target/release/huffstream --max-output 10 sample.txt.gz -
+huffstream: output exceeds limit of 10 bytes
 $ echo $?
 1
 ```
@@ -157,8 +157,8 @@ it never contains compressed payload bytes.
 ```sh
 cargo test --all-targets --locked
 cargo test --test fuzz --locked -- 100000
-python3 tests/differential.py target/debug/sifr-inflate
-python3 tests/conformance.py target/debug/sifr-inflate --count 300
+python3 tests/differential.py target/debug/huffstream
+python3 tests/conformance.py target/debug/huffstream --count 300
 cargo clippy --all-targets --locked -- -D warnings
 cargo fmt -- --check
 ```

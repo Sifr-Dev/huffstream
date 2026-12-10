@@ -28,7 +28,7 @@ zlib ولا يجلب أي حزمة Rust خارجية، ويرفض كل مدخل 
 يرفض البيانات التالفة أو المقطوعة أو المتجاوزة للحدود بدل أن يخمّن. إنه مكتبة
 مرجعية، وليس بديلًا عن zlib حين تكون السرعة هي المعيار.
 
-اسم الحزمة والأمر `sifr-inflate`، واسم المستودع huffstream. وهو غير منشور على
+اسم الحزمة والأمر `huffstream`، واسم المستودع huffstream. وهو غير منشور على
 crates.io.
 
 ## ما الذي يفكّه
@@ -84,7 +84,7 @@ crates.io.
 
 | المفكّك | الوقت | ذروة الذاكرة | الإنتاجية |
 |---|---|---|---|
-| `sifr-inflate` (release) | 1.71 ثانية | 79 ميغابايت | 38.0 ميبيبايت/ثانية |
+| `huffstream` (release) | 1.71 ثانية | 79 ميغابايت | 38.0 ميبيبايت/ثانية |
 | `gzip -dc` (zlib 1.15) | 0.09 ثانية | 2.5 ميغابايت | 722 ميبيبايت/ثانية |
 
 المفكّك أبطأ من zlib بنحو 19 مرة في هذه المجموعة. يبحث عن كل رمز خطيًا في جدول
@@ -100,7 +100,7 @@ cd huffstream
 cargo build --release --locked
 ```
 
-الملف التنفيذي هو `./target/release/sifr-inflate`، و`cargo install --path .`
+الملف التنفيذي هو `./target/release/huffstream`، و`cargo install --path .`
 يضعه في `PATH`. لا تحتاج Python 3 إلا لأدوات المقارنة التفاضلية والتوافق.
 
 ## البدء السريع
@@ -108,18 +108,18 @@ cargo build --release --locked
 ```console
 $ printf 'huffstream reads gzip with no zlib.\n' > sample.txt
 $ gzip -9 -c sample.txt > sample.txt.gz
-$ ./target/release/sifr-inflate sample.txt.gz
+$ ./target/release/huffstream sample.txt.gz
 huffstream reads gzip with no zlib.
 
-$ ./target/release/sifr-inflate sample.txt.gz out.bin
+$ ./target/release/huffstream sample.txt.gz out.bin
 $ cmp sample.txt out.bin && echo identical
 identical
 
-$ cat sample.txt.gz | ./target/release/sifr-inflate -
+$ cat sample.txt.gz | ./target/release/huffstream -
 huffstream reads gzip with no zlib.
 
-$ ./target/release/sifr-inflate --max-output 10 sample.txt.gz -
-sifr-inflate: output exceeds limit of 10 bytes
+$ ./target/release/huffstream --max-output 10 sample.txt.gz -
+huffstream: output exceeds limit of 10 bytes
 $ echo $?
 1
 ```
@@ -147,8 +147,8 @@ let (plain, compressed_bytes_used) = inflate_raw(&raw_deflate, 64 * 1024 * 1024)
 ```sh
 cargo test --all-targets --locked
 cargo test --test fuzz --locked -- 100000
-python3 tests/differential.py target/debug/sifr-inflate
-python3 tests/conformance.py target/debug/sifr-inflate --count 300
+python3 tests/differential.py target/debug/huffstream
+python3 tests/conformance.py target/debug/huffstream --count 300
 cargo clippy --all-targets --locked -- -D warnings
 cargo fmt -- --check
 ```

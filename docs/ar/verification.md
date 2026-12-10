@@ -13,8 +13,8 @@
 
 ```sh
 TMPDIR=~/.cache/huffstream-tmp cargo test --all-targets --locked
-TMPDIR=~/.cache/huffstream-tmp python3 tests/differential.py target/debug/sifr-inflate
-TMPDIR=~/.cache/huffstream-tmp python3 tests/conformance.py target/debug/sifr-inflate --count 300
+TMPDIR=~/.cache/huffstream-tmp python3 tests/differential.py target/debug/huffstream
+TMPDIR=~/.cache/huffstream-tmp python3 tests/conformance.py target/debug/huffstream --count 300
 TMPDIR=~/.cache/huffstream-tmp cargo test --test fuzz --locked -- 100000
 cargo clippy --all-targets --locked -- -D warnings
 cargo fmt -- --check

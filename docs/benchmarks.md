@@ -17,7 +17,7 @@ path and concatenated until the input reached 65 MiB.
 
 | Decoder | Best | Median | Peak RSS | Throughput (best) |
 |---|---|---|---|---|
-| `sifr-inflate` | 1.71 s | 1.74 s | 79 MB | 38.0 MiB/s |
+| `huffstream` | 1.71 s | 1.74 s | 79 MB | 38.0 MiB/s |
 | `gzip -dc` (zlib) | 0.09 s | 0.09 s | 2.5 MB | 722 MiB/s |
 
 The decoder is about 19 times slower than zlib on this corpus. The gap is the
@@ -31,7 +31,7 @@ resident. The output was compared with the source file and is byte-identical.
 
 `/usr/bin/time` reports hundredths of a second, so the `gzip` figure carries
 about ±0.005 s of resolution error. The 1.71 s and 1.74 s figures for
-`sifr-inflate` are stable across the five runs.
+`huffstream` are stable across the five runs.
 
 ## Reproduce
 
@@ -65,13 +65,13 @@ print(files, written)
 PY
 gzip -9 -c "$TMPDIR/bench/corpus.txt" > "$TMPDIR/bench/corpus.txt.gz"
 for i in 1 2 3 4 5; do
-  /usr/bin/time -f "%e %M" ./target/release/sifr-inflate \
+  /usr/bin/time -f "%e %M" ./target/release/huffstream \
     --max-output 100000000 "$TMPDIR/bench/corpus.txt.gz" - > /dev/null
 done
 for i in 1 2 3 4 5; do
   /usr/bin/time -f "%e %M" gzip -dc "$TMPDIR/bench/corpus.txt.gz" > /dev/null
 done
-./target/release/sifr-inflate --max-output 100000000 \
+./target/release/huffstream --max-output 100000000 \
   "$TMPDIR/bench/corpus.txt.gz" - | cmp - "$TMPDIR/bench/corpus.txt" \
   && echo byte-identical
 ```

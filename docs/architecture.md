@@ -2,7 +2,7 @@
 
 **English** | [العربية](ar/architecture.md)
 
-`sifr-inflate` is one Rust crate with no third-party dependencies. The library
+`huffstream` is one Rust crate with no third-party dependencies. The library
 decodes exactly one gzip member into a `Vec<u8>`; the CLI reads a file or
 standard input through the same bounded reader and writes the verified result to
 a file or standard output. Python's `zlib` and `gzip` modules and the system

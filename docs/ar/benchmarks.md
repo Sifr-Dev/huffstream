@@ -19,7 +19,7 @@
 
 | المفكّك | الأفضل | الوسيط | ذروة RSS | الإنتاجية (الأفضل) |
 |---|---|---|---|---|
-| `sifr-inflate` | 1.71 s | 1.74 s | 79 MB | 38.0 MiB/s |
+| `huffstream` | 1.71 s | 1.74 s | 79 MB | 38.0 MiB/s |
 | `gzip -dc` (zlib) | 0.09 s | 0.09 s | 2.5 MB | 722 MiB/s |
 
 المفكّك أبطأ نحو 19 مرة من zlib على هذه المجموعة. الفجوة هي كلفة التصميم: بحث
@@ -31,7 +31,7 @@ zlib عبر نافذة ثابتة وتُبقي 2.5 MB فقط مقيمة. وقُ�
 مطابقًا بايتًا ببايت.
 
 يبلّغ `/usr/bin/time` بأجزاء من مئة من الثانية، فرقم `gzip` يحمل نحو ±0.005 s من
-خطأ الدقة. ورقما 1.71 s و1.74 s لـ `sifr-inflate` مستقران عبر التشغيلات الخمس.
+خطأ الدقة. ورقما 1.71 s و1.74 s لـ `huffstream` مستقران عبر التشغيلات الخمس.
 
 ## إعادة الإنتاج
 
@@ -65,13 +65,13 @@ print(files, written)
 PY
 gzip -9 -c "$TMPDIR/bench/corpus.txt" > "$TMPDIR/bench/corpus.txt.gz"
 for i in 1 2 3 4 5; do
-  /usr/bin/time -f "%e %M" ./target/release/sifr-inflate \
+  /usr/bin/time -f "%e %M" ./target/release/huffstream \
     --max-output 100000000 "$TMPDIR/bench/corpus.txt.gz" - > /dev/null
 done
 for i in 1 2 3 4 5; do
   /usr/bin/time -f "%e %M" gzip -dc "$TMPDIR/bench/corpus.txt.gz" > /dev/null
 done
-./target/release/sifr-inflate --max-output 100000000 \
+./target/release/huffstream --max-output 100000000 \
   "$TMPDIR/bench/corpus.txt.gz" - | cmp - "$TMPDIR/bench/corpus.txt" \
   && echo byte-identical
 ```
