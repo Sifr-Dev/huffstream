@@ -15,8 +15,8 @@ jobs:
           components: rustfmt, clippy
       - run: cargo test --all-targets --locked
       - run: cargo build --locked
-      - run: python3 tests/differential.py target/debug/sifr-inflate
-      - run: python3 tests/conformance.py target/debug/sifr-inflate --count 120
+      - run: python3 tests/differential.py target/debug/huffstream
+      - run: python3 tests/conformance.py target/debug/huffstream --count 120
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo fmt -- --check
       - run: cargo test --test fuzz --locked -- 100000
@@ -44,7 +44,7 @@ jobs:
         run: |
           cargo test -Zbuild-std --target x86_64-unknown-linux-gnu --all-targets --locked
           cargo build -Zbuild-std --target x86_64-unknown-linux-gnu --locked
-          python3 tests/differential.py target/x86_64-unknown-linux-gnu/debug/sifr-inflate
+          python3 tests/differential.py target/x86_64-unknown-linux-gnu/debug/huffstream
           cargo test -Zbuild-std --target x86_64-unknown-linux-gnu --test fuzz --locked -- 50000
 
   miri:
