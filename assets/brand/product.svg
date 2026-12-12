@@ -1,14 +1,1 @@
-<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_4_5557)">
-<path d="M64 0H0V64H64V0Z" fill="#020307"/>
-<path d="M64 0H0V64H64V0Z" fill="#E8EDE9"/>
-<path d="M9.33331 10.6667H32V21.3334L21.3333 32L32 42.6667V53.3334H9.33331V10.6667Z" fill="#020307"/>
-<path d="M54.6667 25.6H37.3334V38.4H54.6667V25.6Z" fill="#020307"/>
-<path d="M50.6667 29.3333H41.0667V34.6666H50.6667V29.3333Z" fill="#E8EDE9"/>
-</g>
-<defs>
-<clipPath id="clip0_4_5557">
-<rect width="64" height="64" fill="white"/>
-</clipPath>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="huffstream emblem"><rect x="2" y="2" width="96" height="96" rx="2" fill="#FFFFFF" stroke="#11131A" stroke-width="4"/><circle cx="50" cy="24" r="9" fill="#DC3522"/><line x1="50" y1="32" x2="28" y2="66" stroke="#0D0F17" stroke-width="6" stroke-linecap="square"/><line x1="50" y1="32" x2="72" y2="66" stroke="#F59E0B" stroke-width="6" stroke-linecap="square"/><rect x="18" y="66" width="20" height="16" fill="#0D0F17"/><rect x="62" y="66" width="20" height="16" fill="#F59E0B"/></svg>
