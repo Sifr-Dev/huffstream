@@ -52,38 +52,6 @@ payloads and trailers, bad FHCRC, bad CRC-32, bad ISIZE, trailing bytes, and a
 second gzip member. The exact tree policy is in
 [docs/architecture.md](docs/architecture.md).
 
-## What it deliberately does not do
-
-- No encoder. This is a decoder only.
-- No zlib (RFC 1950) wrapper, no zip archives, and no raw DEFLATE container
-  detection. The gzip header is required.
-- No multi-member mode. Exactly one member is accepted, which differs from
-  `gzip -d` on concatenated files.
-- No incremental decoding with a bounded window. The complete input and the
-  complete output are held in memory before anything is written.
-- No checksum beyond gzip's CRC-32 and ISIZE. There is no authentication.
-- No coverage-guided fuzzing on every push. The mutation harness is
-  deterministic and bounded.
-- No sandbox, no CPU-time limit, and no constant-time claim.
-
-## Limits
-
-| Option | Default | Meaning |
-|---|---|---|
-| `--max-input <bytes>` | 64 MiB | Largest compressed member read from a file or stdin |
-| `--max-output <bytes>` | 64 MiB | Largest decompressed output produced |
-
-The same reader handles a named file and standard input, so both paths enforce
-one compressed-input limit. The reader stops at the limit and probes one extra
-byte to tell an exact fit from an oversized stream; it does not buffer the rest.
-Every stored copy, literal, and match is checked against the output limit before
-allocation. A failure produces no partial output because the CLI writes only
-after CRC-32 and ISIZE pass.
-
-A member larger than 64 MiB compressed or decompressed needs both limits raised.
-Memory use is roughly the compressed size plus the decompressed size: about 79 MB
-for the 65 MiB corpus below. See [docs/limits.md](docs/limits.md).
-
 ## Performance
 
 Measured on 65 MiB of C headers collected from `/usr/include`, compressed with
@@ -179,7 +147,6 @@ The current results:
 
 The architecture is in [docs/architecture.md](docs/architecture.md), the
 conformance evidence in [docs/verification.md](docs/verification.md), the limits
-in [docs/limits.md](docs/limits.md), the timings in
 [docs/benchmarks.md](docs/benchmarks.md), and contract changes in
 [CHANGELOG.md](CHANGELOG.md). CI also builds with AddressSanitizer and
 MemorySanitizer and runs Miri. The same documents are in Arabic in

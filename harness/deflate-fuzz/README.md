@@ -70,13 +70,6 @@ python3 -m fuzz.run \
 
 The default third-party route runs the decoder inside a clean distribution root filesystem, because that is where I installed libdeflate. Any local `libdeflate-gunzip` works the same way.
 
-## What it does not do
-
-- No coverage feedback. Cases are generated from a fixed catalogue and a seeded random stream, not from edge coverage inside the decoder.
-- No in-process fuzzing, no sanitizers, no memory-safety claims. The Rust decoder is safe code; the harness does not test for memory errors.
-- No throughput measurement. This is not a benchmark.
-- No verdict on which implementation is correct when they disagree. The harness sorts disagreements; a person decides.
-
 ## Tests
 
 ```

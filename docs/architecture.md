@@ -85,7 +85,7 @@ checks `out.len() + additional <= output_limit` with checked arithmetic, then
 calls `try_reserve`; an allocation failure becomes an error. The output Vec is
 never allowed to grow past the caller's limit.
 
-Both limits are documented in [limits.md](limits.md). The decoder buffers the
+Both limits are documented in . The decoder buffers the
 complete compressed member and the complete output; it does not release output
 before CRC-32 and ISIZE pass.
 
