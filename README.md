@@ -156,4 +156,4 @@ MemorySanitizer and runs Miri. The same documents are in Arabic in
 
 ## License
 
-MIT. Copyright (c) 2026 Mohamed Salahy. See [LICENSE](LICENSE).
+MIT. Copyright (c) 2026 Mohamed Salahi. See [LICENSE](LICENSE).
